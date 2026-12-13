@@ -116,6 +116,20 @@ func main() {
 		fmt.Printf("Товаров: %d, Количество: %d", count, sum)
 	}
 
+	//sub 10
+	err = addPair(db, Product{Name: "s", Price: 3, Stock: 1}, Product{Name: "s1", Price: 4, Stock: 2})
+	if err != nil {
+		fmt.Println("error", err)
+	}
+
+	err = addPair(db, Product{Name: "ssd", Price: 2, Stock: 12}, Product{Name: "ss", Price: 3, Stock: -1})
+	if err != nil {
+		fmt.Println("error", err)
+	}
+	err = addPair(db, Product{Name: "13123", Price: 2, Stock: 12}, Product{Name: "123123", Price: 3, Stock: 2})
+	if err != nil {
+		fmt.Println("error", err)
+	}
 }
 
 // sub 1
@@ -265,4 +279,27 @@ func productStats(db *sql.DB) (int, int64, error) {
 		return 0, 0, err
 	}
 	return count, sum, nil
+}
+
+//sub 10
+
+func addPair(db *sql.DB, first Product, Second Product) error {
+	dd, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer dd.Rollback()
+	_, err = dd.Exec("INSERT INTO products2 (name,price,stock) VALUES ($1,$2,$3)", first.Name, first.Price, first.Stock)
+	if err != nil {
+		dd.Rollback()
+		return err
+	}
+
+	_, err = dd.Exec("INSERT INTO products2 (name,price,stock) VALUES ($1,$2,$3)", Second.Name, Second.Price, Second.Stock)
+	if err != nil {
+		dd.Rollback()
+		return err
+	}
+	dd.Commit()
+	return nil
 }
